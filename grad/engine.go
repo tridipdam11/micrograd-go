@@ -11,6 +11,7 @@ type Value struct {
 	backward func()
 }
 
+// NewValue creates a new scalar Value node with the given data.
 func NewValue(data float64) *Value {
 	return &Value{
 		Data:     data,
@@ -19,6 +20,7 @@ func NewValue(data float64) *Value {
 	}
 }
 
+// Add creates a new Value representing the sum of a and b.
 func Add(a, b *Value) *Value {
 	out := &Value{
 		Data: a.Data + b.Data,
@@ -33,6 +35,7 @@ func Add(a, b *Value) *Value {
 	return out
 }
 
+// Mul creates a new Value representing the product of a and b.
 func Mul(a, b *Value) *Value {
 	out := &Value{
 		Data: a.Data * b.Data,
@@ -78,6 +81,9 @@ func ReLU(a *Value) *Value {
 	return out
 }
 
+
+// Backward performs reverse-mode automatic differentiation starting
+// from the current Value and computes gradients for all dependent nodes.
 func (v *Value) Backward() {
 	var topo []*Value
 	visited := make(map[*Value]bool)
