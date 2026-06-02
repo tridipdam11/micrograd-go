@@ -20,16 +20,36 @@ func NewValue(data float64) *Value {
 	}
 }
 
-// Add creates a new Value representing the sum of a and b.
-func Add(a, b *Value) *Value {
+// Add creates a new Value representing the sum of v and other.
+func (v *Value) Add(other *Value) *Value {
 	out := &Value{
-		Data: a.Data + b.Data,
-		prev: []*Value{a, b},
+		Data: v.Data + other.Data,
+		prev: []*Value{v, other},
 	}
 
 	out.backward = func() {
-		a.Grad += out.Grad
-		b.Grad += out.Grad
+		v.Grad += out.Grad
+		other.Grad += out.Grad
+	}
+
+	return out
+}
+
+// Add creates a new Value representing the sum of a and b.
+func Add(a, b *Value) *Value {
+	return a.Add(b)
+}
+
+// Mul creates a new Value representing the product of v and other.
+func (v *Value) Mul(other *Value) *Value {
+	out := &Value{
+		Data: v.Data * other.Data,
+		prev: []*Value{v, other},
+	}
+
+	out.backward = func() {
+		v.Grad += other.Data * out.Grad
+		other.Grad += v.Data * out.Grad
 	}
 
 	return out
@@ -37,48 +57,50 @@ func Add(a, b *Value) *Value {
 
 // Mul creates a new Value representing the product of a and b.
 func Mul(a, b *Value) *Value {
+	return a.Mul(b)
+}
+
+// Pow creates a new Value representing v raised to the power of n.
+func (v *Value) Pow(n float64) *Value {
 	out := &Value{
-		Data: a.Data * b.Data,
-		prev: []*Value{a, b},
+		Data: math.Pow(v.Data, n),
+		prev: []*Value{v},
 	}
 
 	out.backward = func() {
-		a.Grad += b.Data * out.Grad
-		b.Grad += a.Data * out.Grad
+		v.Grad += n * math.Pow(v.Data, n-1) * out.Grad
 	}
 
 	return out
 }
 
+// Pow creates a new Value representing a raised to the power of n.
 func Pow(a *Value, n float64) *Value {
-	out := &Value{
-		Data: math.Pow(a.Data, n),
-		prev: []*Value{a},
-	}
-
-	out.backward = func() {
-		a.Grad += n * math.Pow(a.Data, n-1) * out.Grad
-	}
-
-	return out
+	return a.Pow(n)
 }
 
-func ReLU(a *Value) *Value {
+// ReLU performs the rectified linear unit activation on v.
+func (v *Value) ReLU() *Value {
 	out := &Value{
-		prev: []*Value{a},
+		prev: []*Value{v},
 	}
 
-	if a.Data > 0 {
-		out.Data = a.Data
+	if v.Data > 0 {
+		out.Data = v.Data
 	}
 
 	out.backward = func() {
-		if a.Data > 0 {
-			a.Grad += out.Grad
+		if v.Data > 0 {
+			v.Grad += out.Grad
 		}
 	}
 
 	return out
+}
+
+// ReLU performs the rectified linear unit activation on a.
+func ReLU(a *Value) *Value {
+	return a.ReLU()
 }
 
 
