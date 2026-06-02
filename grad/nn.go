@@ -2,11 +2,13 @@ package grad
 
 import "math/rand/v2"
 
+// Neuron represents a single artificial neuron with weights and a bias.
 type Neuron struct {
-	W []*Value
-	B *Value
+	W []*Value // Weights of the neuron.
+	B *Value   // Bias of the neuron.
 }
 
+// NewNeuron initializes and returns a new Neuron with nin random weights and a random bias.
 func NewNeuron(nin int) *Neuron {
 	w := make([]*Value, nin)
 
@@ -22,6 +24,7 @@ func NewNeuron(nin int) *Neuron {
 	}
 }
 
+// Forward performs the forward pass of the neuron: ReLU(sum(w_i * x_i) + b).
 func (n *Neuron) Forward(x []*Value) *Value {
 	out := n.B
 
@@ -33,6 +36,7 @@ func (n *Neuron) Forward(x []*Value) *Value {
 	return out.ReLU()
 }
 
+// Parameters returns a slice of all learnable parameters (weights and bias) of the neuron.
 func (n *Neuron) Parameters() []*Value {
 	params := make([]*Value, 0)
 
@@ -42,10 +46,12 @@ func (n *Neuron) Parameters() []*Value {
 	return params
 }
 
+// Layer represents a fully-connected neural network layer containing multiple Neurons.
 type Layer struct {
 	Neurons []*Neuron
 }
 
+// NewLayer initializes and returns a new fully-connected Layer with nin inputs and nout neurons.
 func NewLayer(nin, nout int) *Layer {
 	neurons := make([]*Neuron, nout)
 
@@ -58,6 +64,7 @@ func NewLayer(nin, nout int) *Layer {
 	}
 }
 
+// Forward performs the forward pass of the layer, applying it to input x.
 func (l *Layer) Forward(x []*Value) []*Value {
 	out := make([]*Value, len(l.Neurons))
 
@@ -68,6 +75,7 @@ func (l *Layer) Forward(x []*Value) []*Value {
 	return out
 }
 
+// Parameters returns a slice of all parameters of all neurons in the layer.
 func (l *Layer) Parameters() []*Value {
 	var params []*Value
 
@@ -78,10 +86,13 @@ func (l *Layer) Parameters() []*Value {
 	return params
 }
 
+// MLP (Multi-Layer Perceptron) represents a feed-forward neural network.
 type MLP struct {
 	Layers []*Layer
 }
 
+// NewMLP initializes and returns a Multi-Layer Perceptron with the given input size
+// and sizes for each layer in nouts.
 func NewMLP(nin int, nouts []int) *MLP {
 	sz := append([]int{nin}, nouts...)
 
@@ -96,6 +107,7 @@ func NewMLP(nin int, nouts []int) *MLP {
 	}
 }
 
+// Forward performs the forward pass of the MLP on input x, propagating it layer by layer.
 func (m *MLP) Forward(x []*Value) []*Value {
 	out := x
 
@@ -106,6 +118,7 @@ func (m *MLP) Forward(x []*Value) []*Value {
 	return out
 }
 
+// Parameters returns a slice of all parameters across all layers in the MLP.
 func (m *MLP) Parameters() []*Value {
 	var params []*Value
 

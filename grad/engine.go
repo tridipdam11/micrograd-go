@@ -2,9 +2,12 @@ package grad
 
 import "math"
 
+// Value represents a single scalar value in the computation graph.
+// It stores the value data, computed gradient, references to its parent nodes,
+// and the backward function used for backpropagation.
 type Value struct {
-	Data float64
-	Grad float64
+	Data float64 // The scalar data value.
+	Grad float64 // The gradient of the loss with respect to this value.
 
 	prev []*Value
 
